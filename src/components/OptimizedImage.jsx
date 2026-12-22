@@ -1,11 +1,5 @@
+import { sanitizeCmsUrl } from '../lib/mediaUrls';
 import React, { useState, useEffect } from 'react';
-
-const DEFAULT_CMS_BASE = 'https://hamzah-design-cms.vercel.app';
-
-function sanitizeCmsUrl(url = '') {
-  if (!url) return '';
-  return String(url).replace(/https?:\/\/hamzah-design-cms\.onrender\.com/g, DEFAULT_CMS_BASE);
-}
 
 // Known local asset fallbacks if remote CMS images fail or are temporarily unreachable
 const KNOWN_FALLBACKS = {

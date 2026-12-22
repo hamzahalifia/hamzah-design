@@ -1,54 +1,32 @@
 ---
+import { CMS_API_BASE, CMS_BASE, R2_ENDPOINT } from '../lib/mediaUrls';
 import App from '../components/App.jsx';
 import '../index.css';
 import { fetchSingleCaseStudy, fetchCaseStudies, fetchExplorations, fetchResources, fetchSingleResource } from '../lib/cmsendpoint';
 
 export async function getStaticPaths() {
-  const paths = [
-    { params: { all: undefined } },
-    { params: { all: 'work' } },
-    { params: { all: 'about' } },
-    { params: { all: 'exploration' } },
-    { params: { all: 'resources' } },
-    { params: { all: 'links' } }
-  ];
-
-  try {
-    const caseStudies = await fetchCaseStudies();
-    caseStudies.forEach((cs) => {
-      if (cs.slug) {
-        paths.push({ params: { all: `work/${cs.slug}` } });
-      }
-    });
-  } catch (err) {
-    console.error("Error fetching case studies for static paths:", err);
+  const [caseStudyList, explorationList, resourceList] = await Promise.all([
+    fetchCaseStudies().catch(() => []),
+    fetchExplorations().catch(() => []),
+    fetchResources().catch(() => []),
+  ]);
+  const props = { caseStudyList, explorationList, resourceList };
+  const paths = [undefined, 'work', 'about', 'exploration', 'resources', 'links'];
+  for (const [section, items] of Object.entries({
+    work: caseStudyList,
+    exploration: explorationList,
+    resources: resourceList,
+  })) {
+    for (const { slug } of items) {
+      if (slug) paths.push(`${section}/${slug}`);
+    }
   }
-
-  try {
-    const explorations = await fetchExplorations();
-    explorations.forEach((exp) => {
-      if (exp.slug) {
-        paths.push({ params: { all: `exploration/${exp.slug}` } });
-      }
-    });
-  } catch (err) {
-    console.error("Error fetching explorations for static paths:", err);
-  }
-
-  try {
-    const resources = await fetchResources();
-    resources.forEach((res) => {
-      if (res.slug) {
-        paths.push({ params: { all: `resources/${res.slug}` } });
-      }
-    });
-  } catch (err) {
-    console.error("Error fetching resources for static paths:", err);
-  }
-
-  return paths;
+  return paths.map(all => ({ params: { all }, props }));
 }
 
+const { caseStudyList, explorationList, resourceList } = Astro.props;
+const apiOrigin = new URL(CMS_API_BASE, Astro.url).origin;
+const mediaOrigin = new URL(R2_ENDPOINT || CMS_BASE, Astro.url).origin;
 const { all } = Astro.params;
 const gaId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
 
@@ -56,28 +34,6 @@ let seoTitle = 'Alifia Hamzah - Product Designer';
 let seoDescription = 'Portfolio of Alifia Hamzah, Senior Product & Mobile App Designer specializing in data-driven enterprise platforms and iOS/Android applications.';
 let ogImage = 'https://hamzah.design/images/general/og-image.png';
 let canonical = 'https://hamzah.design';
-
-let caseStudyList = [];
-let explorationList = [];
-let resourceList = [];
-
-try {
-  caseStudyList = await fetchCaseStudies();
-} catch (e) {
-  console.error('Error fetching case studies list for fallback:', e);
-}
-
-try {
-  explorationList = await fetchExplorations();
-} catch (e) {
-  console.error('Error fetching exploration list for fallback:', e);
-}
-
-try {
-  resourceList = await fetchResources();
-} catch (e) {
-  console.error('Error fetching resources list for fallback:', e);
-}
 
 if (all) {
   canonical = `https://hamzah.design/${all}`;
@@ -137,6 +93,8 @@ if (all) {
 <!doctype html>
 <html lang="en">
 	<head>
+        {apiOrigin !== Astro.url.origin && <link rel="preconnect" href={apiOrigin} crossorigin="anonymous" />}
+        {mediaOrigin !== Astro.url.origin && <link rel="preconnect" href={mediaOrigin} />}
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />

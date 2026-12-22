@@ -1,3 +1,4 @@
+import { animateCanvas } from "../lib/animateCanvas";
 import React, { useEffect, useRef } from "react";
 import { useTheme } from "../context/ThemeContext";
 
@@ -97,7 +98,6 @@ export default function AsciiBackground({
   const canvasRef = useRef(null);
   const mousePosRef = useRef({ x: -9999, y: -9999, active: false });
   const pulsesRef = useRef([]); // Click vortex pulses
-  const animFrameRef = useRef(null);
   const hoverActiveFactorRef = useRef(0);
 
   useEffect(() => {
@@ -114,7 +114,7 @@ export default function AsciiBackground({
     // Load source image offscreen
     const img = new Image();
     img.crossOrigin = "anonymous";
-    img.src = imageSrc;
+    let stopAnimation;
 
     img.onload = () => {
       if (!isComponentMounted) return;
@@ -155,6 +155,7 @@ export default function AsciiBackground({
         lumArray[i / 4] = lum * a;
       }
       imgDataCache = lumArray;
+      stopAnimation = animateCanvas(canvas, render);
     };
 
     // Responsive Canvas Resize
@@ -229,7 +230,7 @@ export default function AsciiBackground({
 
     // Main Animation / Render Loop
     let lastTime = performance.now();
-    let startTime = performance.now();
+    const startTime = lastTime;
 
     const render = (now) => {
       if (!isComponentMounted) return;
@@ -244,11 +245,6 @@ export default function AsciiBackground({
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      if (!imgDataCache || imgWidth === 0 || imgHeight === 0) {
-        animFrameRef.current = requestAnimationFrame(render);
-        return;
-      }
 
       // Update active click vortex pulses (expanding, holding, and fading states)
       for (let i = pulsesRef.current.length - 1; i >= 0; i--) {
@@ -430,18 +426,13 @@ export default function AsciiBackground({
           ctx.fillText(charDigit, posX, posY);
         }
       }
-
-
-
       ctx.restore();
-      animFrameRef.current = requestAnimationFrame(render);
     };
 
-    animFrameRef.current = requestAnimationFrame(render);
-
+    img.src = imageSrc;
     return () => {
       isComponentMounted = false;
-      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+      stopAnimation?.();
       window.removeEventListener("resize", handleResize);
       if (canvas) {
         canvas.removeEventListener("mousemove", handleMouseMove);

@@ -1,3 +1,4 @@
+import { CMS_BASE, R2_ENDPOINT, trimSlashes, buildR2MediaUrl, extractMediaFilename, sanitizeCmsUrl } from '../lib/mediaUrls';
 import React, { isValidElement } from 'react';
 import YouTubeEmbed from './YouTubeEmbed';
 import CustomVideoPlayer from './CustomVideoPlayer';
@@ -10,37 +11,6 @@ const IS_UNDERLINE = 8;
 const IS_CODE = 16;
 const IS_SUBSCRIPT = 32;
 const IS_SUPERSCRIPT = 64;
-
-const DEFAULT_CMS_BASE = 'https://hamzah-design-cms.vercel.app';
-
-function sanitizeCmsUrl(url = '') {
-  if (!url) return '';
-  return String(url).replace(/https?:\/\/hamzah-design-cms\.onrender\.com/g, DEFAULT_CMS_BASE);
-}
-
-const RAW_CMS_BASE = import.meta.env.PUBLIC_PAYLOAD_BASE_URL || DEFAULT_CMS_BASE;
-const CMS_BASE = sanitizeCmsUrl(RAW_CMS_BASE) || DEFAULT_CMS_BASE;
-const R2_ENDPOINT = import.meta.env.PUBLIC_R2_ENDPOINT || '';
-const R2_BUCKET = import.meta.env.PUBLIC_R2_BUCKET || '';
-
-function trimSlashes(value = '') { return value.replace(/^\/+|\/+$/g, ''); }
-
-function buildR2MediaUrl(pathOrFilename) {
-  if (!R2_ENDPOINT || !pathOrFilename) return null;
-  const endpoint = R2_ENDPOINT.replace(/\/+$/g, '');
-  const cleanedPath = trimSlashes(String(pathOrFilename));
-  const normalizedBucket = trimSlashes(R2_BUCKET);
-  if (!normalizedBucket) return `${endpoint}/${cleanedPath}`;
-  if (endpoint.endsWith(`/${normalizedBucket}`)) return `${endpoint}/${cleanedPath}`;
-  return `${endpoint}/${normalizedBucket}/${cleanedPath}`;
-}
-
-function extractMediaFilename(url) {
-  if (!url) return null;
-  const pathname = url.startsWith('http') ? new URL(url).pathname : url;
-  const filename = pathname.split('/').filter(Boolean).pop();
-  return filename ? decodeURIComponent(filename) : null;
-}
 
 function toAbsoluteUrl(url) {
   if (!url) return null;

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useLocation, Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import { useTheme } from "../context/ThemeContext";
 import { RollingText } from "./magicui/RollingText";
 import { RainbowButton } from "./ui/rainbow-button";
@@ -13,7 +13,9 @@ export default function FooterReveal() {
   const { theme } = useTheme();
   const location = useLocation();
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
-  const containerRef = useRef(null);
+  // A sticky footer can intersect the viewport while covered by the page.
+  const footerStart = useRef(null);
+  const nearFooter = useInView(footerStart, { margin: "2000px 0px 240px 0px" });
 
   const [isTallScreen, setIsTallScreen] = useState(true);
 
@@ -38,6 +40,7 @@ export default function FooterReveal() {
   const [clockLabel, setClockLabel] = useState("");
 
   useEffect(() => {
+    if (!nearFooter) return;
     const updateTime = () => {
       const now = new Date();
       const days = [
@@ -67,12 +70,12 @@ export default function FooterReveal() {
     updateTime();
     const timer = setInterval(updateTime, 1000);
     return () => clearInterval(timer);
-  }, []);
+  }, [nearFooter]);
 
   return (
     <>
+      <div aria-hidden="true" ref={footerStart} />
       <footer
-        ref={containerRef}
         className={`relative z-10 w-full h-auto bg-[#F2F0EB] dark:bg-[#080809] text-attio-text-primary-light dark:text-attio-text-primary-dark flex flex-col justify-between border-t border-attio-border-light dark:border-attio-border-dark transition-colors duration-300 ${isStickyPage ? "lg:sticky bottom-0 lg:z-0 lg:h-screen lg:overflow-hidden" : ""}`}
       >
         {/* Part 1: Top Hero Sign Section — Attio Globe Reference Structure */}
@@ -83,10 +86,10 @@ export default function FooterReveal() {
           <div className="relative flex-1 min-h-[550px] lg:min-h-[640px] flex flex-col items-center justify-start lg:justify-center overflow-hidden border-l-0 border-r-0 lg:border-l lg:border-r border-attio-border-light dark:border-attio-border-dark bg-[#F2F0EB] dark:bg-[#080809]">
             {/* ASCII Braille Background Filter */}
             <div className="absolute inset-0 z-0 pointer-events-auto opacity-75 dark:opacity-20">
-              <AsciiBackground
+              {nearFooter && <AsciiBackground
                 imageSrc="/images/general/footer_acsii.webp"
                 className="invert grayscale dark:invert-0 dark:grayscale-0"
-              />
+              />}
             </div>
 
             {/* Title Section */}

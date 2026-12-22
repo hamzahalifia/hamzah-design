@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Icon } from "@iconify/react";
 import { motion, AnimatePresence, useAnimation } from "framer-motion";
-import Navbar from "./Navbar";
+import "@fontsource-variable/playwrite-nz";
 import FooterReveal from "./FooterReveal";
 import { RollingText } from "./magicui/RollingText";
 import { Tilt } from "./core/tilt";
@@ -51,7 +51,7 @@ const TESTIMONIALS = [
       "Hamzah is a designer who is totality in his work and easy to understand all directions, either from users and customers.",
     name: "Alfyan Syaputra",
     role: "Founder",
-    image: "/images/client_feedback/client_feedback_alfyan.webp",
+    image: "/images/thumbs/client_feedback_alfyan.webp",
   },
   {
     id: 2,
@@ -59,7 +59,7 @@ const TESTIMONIALS = [
       "Hamzah is a designer who is totality in his work and easy to understand all directions, either from users and customers.",
     name: "Dicky Handika",
     role: "Founder",
-    image: "/images/client_feedback/client_feedback_dicky.webp",
+    image: "/images/thumbs/client_feedback_dicky.webp",
   },
   {
     id: 3,
@@ -67,7 +67,7 @@ const TESTIMONIALS = [
       "Hamzah excels in product direction, ensuring every element captivates. His designs made and motion-video stand out, leading to many new sign-ups on our website.",
     name: "Angga Risky",
     role: "Founder",
-    image: "/images/client_feedback/client_feedback_angga.webp",
+    image: "/images/thumbs/client_feedback_angga.webp",
   },
   {
     id: 4,
@@ -75,14 +75,14 @@ const TESTIMONIALS = [
       "Hamzah standardized the UI/UX Design System and built the UI for Proovia at Neuronworks Indonesia. He has a good design sense and is a creative thinker. His innovative approach consistently elevates user experiences.",
     name: "Terryus Gunawan",
     role: "Account Manager",
-    image: "/images/client_feedback/client_feedback_terryus.webp",
+    image: "/images/thumbs/client_feedback_terryus.webp",
   },
   {
     id: 5,
     quote: "I truly appreciate his visual approach across different platforms.",
     name: "Fredrick",
     role: "Founder",
-    image: "/images/client_feedback/client_feedback_fredrick.webp",
+    image: "/images/thumbs/client_feedback_fredrick.webp",
   },
   {
     id: 6,
@@ -90,7 +90,7 @@ const TESTIMONIALS = [
       "The improvements he made to our website have made my experience more intuitive and visually appealing. Great job!",
     name: "Clement",
     role: "Head Digital Marketing",
-    image: "/images/client_feedback/client_feedback_clement.webp",
+    image: "/images/thumbs/client_feedback_clement.webp",
   },
 ];
 
@@ -339,42 +339,42 @@ const EDUCATION = [
 const COMMUNITY_PHOTOS = [
   {
     id: 1,
-    src: "/images/about/sharing_001.webp",
+    src: "/images/thumbs/sharing_001.webp",
     alt: "Sharing 1",
     label: "design training",
     rotation: "-rotate-6 hover:-rotate-1",
   },
   {
     id: 2,
-    src: "/images/about/sharing_002.webp",
+    src: "/images/thumbs/sharing_002.webp",
     alt: "Sharing 2",
     label: "pitch the idea",
     rotation: "rotate-3 hover:rotate-0",
   },
   {
     id: 3,
-    src: "/images/about/sharing_003.webp",
+    src: "/images/thumbs/sharing_003.webp",
     alt: "Sharing 3",
     label: "mentoring session",
     rotation: "-rotate-2 hover:rotate-1",
   },
   {
     id: 4,
-    src: "/images/about/sharing_004.webp",
+    src: "/images/thumbs/sharing_004.webp",
     alt: "Sharing 4",
     label: "meetup & sharing",
     rotation: "rotate-6 hover:rotate-1",
   },
   {
     id: 5,
-    src: "/images/about/sharing_005.webp",
+    src: "/images/thumbs/sharing_005.webp",
     alt: "Sharing 5",
     label: "workspace",
     rotation: "-rotate-3 hover:rotate-1",
   },
   {
     id: 6,
-    src: "/images/about/sharing_006.avif",
+    src: "/images/thumbs/sharing_006.webp",
     alt: "Sharing 6",
     label: "coffee break",
     rotation: "rotate-4 hover:-rotate-1",
@@ -388,6 +388,10 @@ function TestimonialItem({ t }) {
         <div className="w-[20px] h-[20px] rounded-full bg-white dark:bg-black border border-neutral-200 dark:border-neutral-700 overflow-hidden flex items-center justify-center shrink-0">
           <img
             src={t.image}
+            width={20}
+            height={20}
+            loading="lazy"
+            decoding="async"
             alt={t.name || "Testimonial author"}
             className="w-full h-full object-cover"
           />
@@ -507,7 +511,6 @@ export default function About() {
           },
         }}
       />
-      {/* <Navbar /> */}
 
       <main
         aria-label="About page content"
@@ -877,6 +880,7 @@ export default function About() {
                           <div className="w-full aspect-square overflow-hidden bg-neutral-50 dark:bg-zinc-950 border border-neutral-100 dark:border-zinc-800/60 rounded-[1px]">
                             <img
                               src={photo.src}
+                              decoding="async"
                               alt={photo.alt || "Community photo"}
                               className="w-full h-full object-cover"
                               loading="lazy"
@@ -913,7 +917,7 @@ export default function About() {
                         <footer>
                           <cite
                             className="not-italic text-xl sm:text-xl text-neutral-900 dark:text-white tracking-wide"
-                            style={{ fontFamily: '"Playwrite NZ", cursive' }}
+                            style={{ fontFamily: '"Playwrite NZ Variable", cursive' }}
                           >
                             Alifia Hamzah
                           </cite>
@@ -991,7 +995,7 @@ export default function About() {
                                   className="fixed inset-0 z-40"
                                   onClick={() => setDropdownOpen(false)}
                                 />
-                                <div className="absolute top-full left-0 mt-1.5 z-50 w-full md:min-w-[150px] bg-white dark:bg-zinc-950 border border-neutral-200 dark:border-zinc-800 rounded-xl shadow-xl p-1 animate-in fade-in slide-in-from-top-1 duration-150">
+                                <div className="absolute top-full left-0 mt-1.5 z-50 w-full md:min-w-[150px] bg-white dark:bg-zinc-950 border border-neutral-200 dark:border-zinc-800 rounded-xl shadow-xl p-1 motion-safe:animate-dropdown">
                                   {AI_OPTIONS.map((opt) => (
                                     <button
                                       key={opt.id}

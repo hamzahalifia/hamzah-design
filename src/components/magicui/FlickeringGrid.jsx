@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { animateCanvas } from "../../lib/animateCanvas";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "../../lib/utils";
 
 export const FlickeringGrid = ({
@@ -18,13 +19,9 @@ export const FlickeringGrid = ({
   const containerRef = useRef(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
 
-  const memoizedColor = useMemo(() => {
-    return color;
-  }, [color]);
-
   const setupCanvas = useCallback(
     (canvas, width, height) => {
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       canvas.style.width = `${width}px`;
@@ -62,7 +59,6 @@ export const FlickeringGrid = ({
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    let animationFrameId;
     const widthToUse = width || dimensions.width;
     const heightToUse = height || dimensions.height;
 
@@ -82,7 +78,11 @@ export const FlickeringGrid = ({
       targetOpacities[i] = initialOpacity;
     }
 
+    // Preserve the original 60 Hz transition rate over two frames.
+    const chance = 1 - (1 - flickerChance) ** 2;
+    const blend = 1 - (1 - speed) ** 2;
     const draw = () => {
+      ctx.fillStyle = color;
       ctx.clearRect(0, 0, widthToUse, heightToUse);
 
       const gridWidth = cols * (squareSize + gridGap) - gridGap;
@@ -93,14 +93,13 @@ export const FlickeringGrid = ({
       for (let i = 0; i < cols; i++) {
         for (let j = 0; j < rows; j++) {
           const idx = i * rows + j;
-          if (Math.random() < flickerChance) {
+          if (Math.random() < chance) {
             targetOpacities[idx] = Math.random() * maxOpacity;
           }
 
           // Smoothly interpolate current opacity towards target opacity
-          currentOpacities[idx] += (targetOpacities[idx] - currentOpacities[idx]) * speed;
+          currentOpacities[idx] += (targetOpacities[idx] - currentOpacities[idx]) * blend;
 
-          ctx.fillStyle = memoizedColor;
           ctx.globalAlpha = currentOpacities[idx];
           ctx.fillRect(
             offsetX + i * (squareSize + gridGap),
@@ -110,20 +109,15 @@ export const FlickeringGrid = ({
           );
         }
       }
-      animationFrameId = requestAnimationFrame(draw);
     };
 
-    draw();
-
-    return () => {
-      cancelAnimationFrame(animationFrameId);
-    };
+    return animateCanvas(canvas, draw);
   }, [
     dimensions,
     squareSize,
     gridGap,
     flickerChance,
-    memoizedColor,
+    color,
     maxOpacity,
     speed,
     setupCanvas,

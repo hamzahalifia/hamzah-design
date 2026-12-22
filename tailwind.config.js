@@ -81,11 +81,16 @@ export default {
         'attio-pill': '9999px',
       },
       animation: {
+        dropdown: 'dropdown 150ms ease-out',
         'shimmer-spin': 'shimmer-spin 3s linear infinite',
         'shimmer-slide': 'shimmer-slide 3s ease-in-out infinite alternate',
         'rainbow': 'rainbow var(--speed, 2s) infinite linear',
       },
       keyframes: {
+        dropdown: {
+          from: { opacity: '0', transform: 'translateY(-0.25rem)' },
+          to: { opacity: '1', transform: 'translateY(0)' },
+        },
         'shimmer-spin': {
           '0%': { transform: 'rotate(0deg)' },
           '100%': { transform: 'rotate(360deg)' },
